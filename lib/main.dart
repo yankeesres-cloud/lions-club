@@ -1,38 +1,38 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'screens/auth/role_login_screen.dart';
-import 'screens/shell/main_shell.dart';
-import 'services/board_store.dart';
-import 'services/club_settings_store.dart';
-import 'services/guest_store.dart';
-import 'services/member_store.dart';
-import 'services/planner_store.dart';
-import 'services/session_service.dart';
-import 'theme/app_theme.dart';
+import 'core/l10n/l10n.dart';
+import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
+import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ClubSettingsStore.load();
-  await MemberStore.load();
-  await BoardStore.load();
-  await GuestStore.load();
-  await PlannerStore.load();
-  final loggedIn = await SessionService.isLoggedIn();
-  runApp(LionsClubProApp(loggedIn: loggedIn));
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await LocaleController.instance.load();
+  runApp(const LionsClubApp());
 }
 
-class LionsClubProApp extends StatelessWidget {
-  const LionsClubProApp({super.key, required this.loggedIn});
-
-  final bool loggedIn;
+class LionsClubApp extends StatelessWidget {
+  const LionsClubApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Lions Club Pro',
-      theme: AppTheme.light,
-      home: loggedIn ? const MainShell() : const RoleLoginScreen(),
-    );
-  }
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: LocaleController.instance,
+        builder: (context, _) => MaterialApp.router(
+          title: 'Lions Club Pro',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          locale: LocaleController.instance.locale,
+          supportedLocales: const [Locale('en'), Locale('hi')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          routerConfig: appRouter,
+        ),
+      );
 }
